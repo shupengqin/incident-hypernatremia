@@ -73,8 +73,8 @@ fig.savefig(OUT / "figure1_flow.png", dpi=320)
 plt.close()
 
 # ----- Figure 2: three horizontal forests, no empty lollipops -----
-fig, axes = plt.subplots(1, 3, figsize=(7.2, 4.35), constrained_layout=True,
-                       gridspec_kw={"width_ratios": [1.25, 1.0, 1.35]})
+fig, axes = plt.subplots(1, 3, figsize=(7.8, 4.45), constrained_layout=True,
+                       gridspec_kw={"width_ratios": [1.15, 0.95, 1.55]})
 
 def forest(ax, labels, est, lo, hi, xlim, title, color, xlabel):
     y = np.arange(len(labels))[::-1]
