@@ -56,7 +56,7 @@ def down(x, y_top, y_bot):
                 arrowprops=dict(arrowstyle="-|>", color="#5C6770", lw=0.9, mutation_scale=9))
 
 steps = [
-    (84.2, "First ICU stay, adults\n85,242", "First ICU stay, adults\n157,883", "white"),
+    (84.2, "First ICU stay of the admission\n85,242", "First ICU visit of the hospital stay\n157,883", "white"),
     (68.2, "Still in ICU at 24 h: 67,222\nLeft earlier: 18,020", "Still in ICU at 24 h: 110,161\nLeft earlier: 47,722", "#EAF2F8"),
     (52.2, "First-day sodium: 66,169\nNo sodium: 1,053", "First-day sodium: 101,084\nNo sodium: 9,077", "#EAF2F8"),
     (36.2, "Sodium 135–145: 46,473\nOutside band: 19,696", "Sodium 135–145: 72,188\nOutside band: 28,896", "#EAF2F8"),
@@ -217,7 +217,7 @@ ax.bar(thr, delta, width=0.7, color=AMBER, zorder=2)
 ax.errorbar(thr, delta, yerr=[delta - lo, hi - delta], fmt="none", ecolor=INK, elinewidth=0.8, capsize=2.5, zorder=3)
 ax.set_xticks(thr)
 ax.set_xlabel("Risk threshold (%)")
-ax.set_ylabel("Incremental net benefit per 1,000")
+ax.set_ylabel("Incremental net benefit per 1,000 ICU stays")
 ax.set_ylim(0, 1.8)
 ax.set_title("C   M4 minus M3", loc="left", fontsize=10, fontweight="bold", pad=4)
 fig.savefig(OUT / "figure3_calibration.png", dpi=320)
@@ -254,7 +254,7 @@ for rect, val in zip(bars, alerts):
 ax.set_xticks(thr)
 ax.set_ylim(0, 460)
 ax.set_xlabel("Risk threshold (%)")
-ax.set_ylabel("Alerts per 1,000 patients")
+ax.set_ylabel("Alerts per 1,000 ICU stays")
 ax.set_title("B   Alerts", loc="left", fontsize=10, fontweight="bold", pad=4)
 
 ax = axes[2]
@@ -264,7 +264,7 @@ ax.bar(x - w / 2, detected, w, color=NAVY, label="Detected")
 ax.bar(x + w / 2, missed, w, color="#E6D3BE", edgecolor=AMBER, linewidth=0.6, label="Missed")
 ax.set_xticks(x)
 ax.set_xticklabels([f"{t}%" for t in thr])
-ax.set_ylabel("Events per 1,000 patients")
+ax.set_ylabel("Events per 1,000 ICU stays")
 ax.legend(frameon=False, fontsize=8)
 ax.set_title("C   Detected or missed", loc="left", fontsize=10, fontweight="bold", pad=4)
 for a in axes:
