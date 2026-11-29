@@ -211,8 +211,8 @@ ax.set_title("B   Decision curve", loc="left", fontsize=10, fontweight="bold", p
 ax = axes[2]
 thr = np.array([1, 2, 3, 5])
 delta = np.array([0.4, 0.7, 0.8, 1.1])
-lo = np.array([0.1, 0.2, 0.3, 0.6])
-hi = np.array([0.7, 1.2, 1.3, 1.5])
+lo = np.array([0.0, 0.2, 0.3, 0.6])
+hi = np.array([0.7, 1.1, 1.2, 1.5])
 ax.bar(thr, delta, width=0.7, color=AMBER, zorder=2)
 ax.errorbar(thr, delta, yerr=[delta - lo, hi - delta], fmt="none", ecolor=INK, elinewidth=0.8, capsize=2.5, zorder=3)
 ax.set_xticks(thr)
