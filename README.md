@@ -1,14 +1,34 @@
 # Incident hypernatremia analysis scripts
 
+The submission analysis asks whether routine clinical variables add discrimination beyond first-day serum sodium for a later in-ICU sodium of at least 150 mmol/L. The cohort is adults who are still in ICU at 24 hours, whose first-day sodium values stayed within 135–145 mmol/L, and who had another sodium measured in the ICU at 24–72 hours before discharge. Models are fit in MIMIC-IV version 3.1 and locked before scoring in eICU-CRD. SICdb version 1.0.8 is exploratory. eICU-CRD had already been examined under an earlier outcome, so that scoring is not an untouched confirmation.
+
+Patient-level rows, the `screen` schema, and `sicdb_cohort.csv` are not in this repository. Run the scripts from this directory with `PGPASSWORD` set. The password is not stored in the scripts.
+
+## Scripts for the current analysis
+
+1. `finish_submission.py` defines the locked cohort SQL and the nested logistic models.
+2. `patient_group_cv.py` runs patient-grouped cross-validation and the patient-cluster external intervals.
+3. `m12_calib.py` adds patient-cluster calibration intervals for the two sodium-only models.
+4. `nb_raw.py` prints the unrounded patient-cluster net-benefit percentiles.
+5. `v5_extra.py` counts first-day chemistry sodium rows whose `storetime` is at or after 24 hours.
+6. `v5_fix.py` refits the 22-hour laboratory window, with 24-hour urine kept in both databases and a repeat fit that drops urine, and computes the patient-cluster alert comparisons.
+7. `sic_reconcile.py` separates the published 58 in-ICU SICdb events from the archived flag of 61, which also counts sodium charted after ICU discharge.
+8. `sicdb_external.py` builds the SICdb cohort. `sic_k_audit.py` counts central-laboratory and blood-gas potassium.
+9. `sci_figures.py` draws the submission figures.
+
+## Earlier specification
+
+The scripts below belong to the earlier analysis of detected sodium of at least 146 mmol/L. They are kept so that specification can be rerun. They do not define the submission models.
+
 Scripts for a two-database analysis of detected sodium ≥146 mmol/L at 24–72 hours among adult ICU stays whose sodium stayed within 135–145 mmol/L for the first 24 hours and who had a repeat sodium measured.
 
-MIMIC-IV version 3.1 is the development database. eICU-CRD is the external database. Software versions, database names, and model settings are in `VERSIONS.md`.
+MIMIC-IV version 3.1 is the development database. eICU-CRD is the external database. Software versions, database names, and model settings for that earlier run are in `VERSIONS.md`.
 
 ## What is not in this repository
 
-PhysioNet data, extracted tables, and patient-level files are not included. Access to MIMIC-IV and eICU-CRD requires a PhysioNet credential and a data use agreement.
+PhysioNet data, extracted tables, and patient-level files are not included. Access to MIMIC-IV, eICU-CRD, and SICdb requires a PhysioNet credential and a data use agreement.
 
-## Scripts
+## Earlier scripts
 
 Run them from this directory, with `PGPASSWORD` set, after the local `screen` schema tables exist.
 

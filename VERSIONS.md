@@ -1,5 +1,9 @@
 # Versions used for the incident-hypernatremia analysis
 
+The submission outcome is an in-ICU sodium of at least 150 mmol/L at 24–72 hours, charted before ICU discharge. Development uses MIMIC-IV version 3.1. External scoring uses eICU-CRD. The exploratory cohort is SICdb version 1.0.8. Sample-size calculations used R 4.6.0 and pmsampsize 1.1.3.
+
+The section below records the software on the machine that ran the earlier ≥146 mmol/L specification.
+
 Recorded on 30 September 2026 from the machine that ran the scripts.
 
 ## Data
