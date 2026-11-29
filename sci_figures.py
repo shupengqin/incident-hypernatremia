@@ -61,7 +61,7 @@ steps = [
     (52.2, "First-day sodium: 66,169\nNo sodium: 1,053", "First-day sodium: 101,084\nNo sodium: 9,077", "#EAF2F8"),
     (36.2, "Sodium 135–145: 46,473\nOutside band: 19,696", "Sodium 135–145: 72,188\nOutside band: 28,896", "#EAF2F8"),
     (20.2, "Retested at 24–72 h: 34,930\nNot retested: 11,543", "Retested at 24–72 h: 52,130\nNot retested: 20,058", "white"),
-    (4.2, "≥150 mmol/L: 490 (1.4%)\nStayed <150: 34,440", "≥150 mmol/L: 807 (1.5%)\nStayed <150: 51,323", "white"),
+    (4.2, "≥150 mmol/L: 490 (1.4%)\nNo sodium ≥150 recorded: 34,440", "≥150 mmol/L: 807 (1.5%)\nNo sodium ≥150 recorded: 51,323", "white"),
 ]
 for y, left, right, fc in steps:
     box(1.2, y, 46.6, 13.2, left, fc)
@@ -115,7 +115,7 @@ forest(ax,
        [0.025, 0.025, 0.025, 0.028, 0.022, 0.029, 0.029, 0.029, 0.028, 0.025, 0.007],
        [0.016, 0.016, 0.016, 0.017, 0.013, 0.021, 0.019, 0.018, 0.017, 0.016, -0.021],
        [0.034, 0.034, 0.034, 0.042, 0.030, 0.038, 0.039, 0.039, 0.038, 0.033, 0.038],
-       (-0.03, 0.050), "C   Sensitivity", NAVY, "Difference in AUROC")
+       (-0.03, 0.050), "C   Sensitivity analyses", NAVY, "Difference in AUROC")
 ax.axvline(0, color="#666666", lw=0.7)
 fig.savefig(OUT / "figure2_increment.png", dpi=320)
 plt.close()
@@ -168,14 +168,26 @@ fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.85))
 fig.subplots_adjust(left=0.07, right=0.98, top=0.84, bottom=0.20, wspace=0.38)
 lim = 0.08
 ax = axes[0]
+rng = np.random.default_rng(11)
 for p, color, name in ((p3, NAVY, "M3"), (p4, AMBER, "M4")):
     gx, gy = groups(p)
     g, s = smooth(p)
+    if name == "M4":
+        band = []
+        for _ in range(150):
+            idx = rng.choice(len(y), size=len(y), replace=True)
+            bb = np.array_split(np.argsort(p[idx]), 8)
+            band.append([y[idx][b].mean() if len(b) else np.nan for b in bb])
+        band = np.array(band)
+        ax.fill_between(gx, np.nanquantile(band, 0.025, 0), np.nanquantile(band, 0.975, 0),
+                        color=AMBER, alpha=0.18, linewidth=0, zorder=1)
+        rug = rng.choice(p, size=400, replace=False)
+        ax.plot(rug, np.full(len(rug), -0.003), "|", color="#7F8C8D", ms=4, alpha=0.45)
     ax.plot(gx, gy, "o", color=color, ms=3.5, label=f"{name} grouped", zorder=3)
-    ax.plot(g, s, color=color, lw=1.3, label=f"{name} smooth")
+    ax.plot(g, s, color=color, lw=1.3, label=f"{name} smooth", zorder=2)
 ax.plot([0, lim], [0, lim], color="#888888", ls="--", lw=0.7)
 ax.set_xlim(0, lim)
-ax.set_ylim(0, lim)
+ax.set_ylim(-0.006, lim)
 ax.set_aspect("equal", adjustable="box")
 ax.set_xlabel("Predicted probability")
 ax.set_ylabel("Observed frequency")
@@ -183,16 +195,18 @@ ax.legend(frameon=False, fontsize=7, loc="upper left")
 ax.set_title("A   Calibration", loc="left", fontsize=10, fontweight="bold", pad=4)
 
 ax = axes[1]
-ts = np.linspace(0.005, 0.05, 25)
+phi = float(y.mean())
+ts = np.linspace(0.005, 0.05, 40)
+ax.plot(ts, [phi - (1 - phi) * (t / (1 - t)) for t in ts], color="#7F8C8D", lw=1.1, label="Alert all")
+ax.axhline(0, color="#666666", lw=0.7, ls="--", label="Alert none")
 ax.plot(ts, [nb(p3, t) for t in ts], color=NAVY, lw=1.4, label="M3")
 ax.plot(ts, [nb(p4, t) for t in ts], color=AMBER, lw=1.4, label="M4")
-ax.axhline(0, color="#666666", lw=0.6, ls="--")
 ax.set_xlim(0.005, 0.05)
-ax.set_ylim(0, 0.012)
+ax.set_ylim(-0.02, 0.014)
 ax.set_xlabel("Risk threshold")
 ax.set_ylabel("Net benefit")
-ax.legend(frameon=False, fontsize=7.5)
-ax.set_title("B   M3 and M4", loc="left", fontsize=10, fontweight="bold", pad=4)
+ax.legend(frameon=False, fontsize=7)
+ax.set_title("B   Decision curve", loc="left", fontsize=10, fontweight="bold", pad=4)
 
 ax = axes[2]
 thr = np.array([1, 2, 3, 5])
@@ -203,7 +217,7 @@ ax.bar(thr, delta, width=0.7, color=AMBER, zorder=2)
 ax.errorbar(thr, delta, yerr=[delta - lo, hi - delta], fmt="none", ecolor=INK, elinewidth=0.8, capsize=2.5, zorder=3)
 ax.set_xticks(thr)
 ax.set_xlabel("Risk threshold (%)")
-ax.set_ylabel("Added true positives per 1,000")
+ax.set_ylabel("Incremental net benefit per 1,000")
 ax.set_ylim(0, 1.8)
 ax.set_title("C   M4 minus M3", loc="left", fontsize=10, fontweight="bold", pad=4)
 fig.savefig(OUT / "figure3_calibration.png", dpi=320)
