@@ -14,7 +14,8 @@ Patient-level rows, the `screen` schema, and `sicdb_cohort.csv` are not in this 
 6. `v5_fix.py` refits the 22-hour laboratory window, with 24-hour urine kept in both databases and a repeat fit that drops urine, and computes the patient-cluster alert comparisons.
 7. `sic_reconcile.py` separates the published 58 in-ICU SICdb events from the archived flag of 61, which also counts sodium charted after ICU discharge.
 8. `sicdb_external.py` builds the SICdb cohort. `sic_k_audit.py` counts central-laboratory and blood-gas potassium.
-9. `sci_figures.py` draws the submission figures.
+9. `hyperosmolar_neuro_sensitivity.py` evaluates two-cohort exclusions of 0–24 h and 0–72 h hyperosmolar therapy (MIMIC-IV `inputevents`; eICU-CRD `infusiondrug` and `treatment`) and neurologic/non-neurologic admission subgroups with patient-cluster intervals.
+10. `sci_figures.py` draws the submission figures.
 
 ## Earlier specification
 
